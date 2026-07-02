@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ans_AImate — IHSG Live AI Dashboard</title>
+  <meta name="description" content="Dashboard pribadi AI saham dengan koneksi data pasar: IHSG, RSI, MACD, EMA, MA, support, resistance, dan kesimpulan beli/tunggu." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-one"></div>
+  <div class="orb orb-two"></div>
+  <div class="orb orb-three"></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-avatar floating"><img src="assets/ans_aimate_logo.png" alt="Ans_AImate Logo" /></div>
+        <div>
+          <h1>Ans_AImate</h1>
+          <p>AI Personal Saham</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard">⌁ Dashboard IHSG</button>
+        <button class="nav-item" data-page="analyzer">✦ Analisa Saham</button>
+        <button class="nav-item" data-page="watchlist">◈ Watchlist</button>
+        <button class="nav-item" data-page="portfolio">◍ Portfolio</button>
+        <button class="nav-item" data-page="journal">✎ Jurnal</button>
+      </nav>
+
+      <section class="side-card">
+        <span class="mini-label">Status Koneksi</span>
+        <strong id="connectionStatus">Menghubungkan data...</strong>
+        <p>Data diambil lewat backend lokal. Jika API gagal, sistem otomatis pindah ke simulasi agar web tetap hidup.</p>
+      </section>
+
+      <section class="mini-list">
+        <span><i></i> IHSG dashboard</span>
+        <span><i></i> Data saham .JK</span>
+        <span><i></i> RSI / MACD / EMA / MA</span>
+        <span><i></i> Kesimpulan AI rule-based</span>
+      </section>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu" id="menuBtn">☰</button>
+        <div>
+          <span class="chip pulse-chip">Market Connected</span>
+          <h2 id="pageTitle">Dashboard Utama IHSG</h2>
+          <p id="pageSubtitle">Pantau arah IHSG lebih dulu sebelum melihat saham satu per satu.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn ghost" id="refreshBtn">Refresh Data</button>
+          <button class="btn primary" data-goto="analyzer">Analisa Cepat</button>
+        </div>
+      </header>
+
+      <section class="page active" id="dashboard">
+        <div class="hero-grid">
+          <article class="hero-card ihsg-card">
+            <div class="hero-copy">
+              <span class="eyebrow">Indeks Harga Saham Gabungan</span>
+              <h3>Dashboard Utama IHSG</h3>
+              <p>IHSG dipakai sebagai filter sentimen utama. Jika IHSG melemah, entry saham biasanya perlu lebih hati-hati.</p>
+              <div class="ihsg-number">
+                <strong id="ihsgPrice">--</strong>
+                <span id="ihsgChange" class="neutral">--</span>
+              </div>
+              <div class="hero-badges">
+                <span id="marketSentimentBadge">Sentimen: --</span>
+                <span id="marketSourceBadge">Source: --</span>
+                <span id="marketUpdatedBadge">Update: --</span>
+              </div>
+            </div>
+            <div class="hero-logo-wrap">
+              <img src="assets/ans_aimate_logo.png" alt="Ans_AImate" class="hero-logo" />
+              <div class="scanline"></div>
+              <div class="orbit orbit-a"></div>
+              <div class="orbit orbit-b"></div>
+            </div>
+          </article>
+
+          <article class="panel ai-summary-card">
+            <span class="eyebrow">AI Market Summary</span>
+            <h3>Ringkasan IHSG</h3>
+            <div id="ihsgSummary" class="summary-box loading-lines">
+              <span></span><span></span><span></span>
+            </div>
+          </article>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat neon-border">
+            <span>RSI IHSG</span>
+            <strong id="ihsgRsi">--</strong>
+            <small id="ihsgRsiText">Menunggu data</small>
+          </article>
+          <article class="stat neon-border">
+            <span>MACD IHSG</span>
+            <strong id="ihsgMacd">--</strong>
+            <small id="ihsgMacdText">Menunggu data</small>
+          </article>
+          <article class="stat neon-border">
+            <span>MA/EMA Trend</span>
+            <strong id="ihsgTrend">--</strong>
+            <small id="ihsgTrendText">Menunggu data</small>
+          </article>
+          <article class="stat neon-border">
+            <span>Area Harga</span>
+            <strong id="ihsgPosition">--</strong>
+            <small>Range 52 minggu</small>
+          </article>
+        </div>
+
+        <div class="layout two">
+          <article class="panel chart-card">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Chart IHSG</span>
+                <h3>Pergerakan 120 Hari</h3>
+              </div>
+              <button class="btn small ghost" id="reloadIhsgBtn">Reload</button>
+            </div>
+            <canvas id="ihsgChart" height="310"></canvas>
+            <div class="legend"><span><i class="line-price"></i> Close</span><span><i class="line-ma"></i> MA20</span><span><i class="line-ema"></i> EMA50</span></div>
+          </article>
+
+          <article class="panel market-card">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Market Radar</span>
+                <h3>Saham Pilihan</h3>
+              </div>
+              <input id="radarSearch" class="input" placeholder="Cari kode..." />
+            </div>
+            <div id="marketRows" class="market-rows"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="analyzer">
+        <div class="layout analyzer-layout">
+          <article class="panel analyzer-form">
+            <span class="eyebrow">Unified AI Analyzer</span>
+            <h3>Analisa Saham Real Data</h3>
+            <p>Masukkan kode saham Indonesia. Contoh: BBCA, BBRI, BMRI, TLKM, ANTM, ADRO, ASII, GOTO. Sistem otomatis membaca format .JK.</p>
+            <div class="symbol-box">
+              <input id="symbolInput" value="BBCA" maxlength="16" />
+              <button class="btn primary shine" id="analyzeBtn">Analisa</button>
+            </div>
+            <div class="quick-codes" id="quickCodes"></div>
+            <label class="field">
+              <span>Gaya keputusan</span>
+              <select id="styleSelect" class="input">
+                <option value="all">Gabungan: scalping + swing + long term</option>
+                <option value="scalping">Fokus scalping</option>
+                <option value="swing">Fokus swing trading</option>
+                <option value="longTerm">Fokus jangka panjang</option>
+              </select>
+            </label>
+            <div class="hint-box">
+              <strong>Logika:</strong> AI rule-based menggabungkan RSI, MACD, EMA, MA, posisi harga 52 minggu, volume, support, resistance, serta sentimen IHSG.
+            </div>
+          </article>
+
+          <article class="panel result-panel" id="analysisResult">
+            <div class="empty-state">
+              <div class="ai-orb">AI</div>
+              <h3>Masukkan kode saham</h3>
+              <p>Hasil akan muncul sebagai ringkasan lengkap: indikator, kesimpulan beli/tunggu/hindari, dan skenario scalping/swing/jangka panjang.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="watchlist">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Watchlist Pribadi</span>
+              <h3>Saham yang Dipantau</h3>
+            </div>
+            <div class="inline-form">
+              <input id="watchInput" class="input" placeholder="BBCA" />
+              <button class="btn primary" id="addWatchBtn">Tambah</button>
+            </div>
+          </div>
+          <div id="watchGrid" class="watch-grid"></div>
+        </article>
+      </section>
+
+      <section class="page" id="portfolio">
+        <div class="layout two align-start">
+          <article class="panel">
+            <span class="eyebrow">Portfolio Tracker</span>
+            <h3>Tambah Posisi</h3>
+            <div class="form-grid">
+              <label class="field"><span>Kode saham</span><input id="pfSymbol" class="input" placeholder="BBCA" /></label>
+              <label class="field"><span>Lot</span><input id="pfLot" type="number" class="input" placeholder="10" /></label>
+              <label class="field"><span>Harga beli</span><input id="pfBuy" type="number" class="input" placeholder="9500" /></label>
+              <button id="savePfBtn" class="btn primary full">Simpan</button>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <div><span class="eyebrow">Ringkasan</span><h3>Portfolio Saya</h3></div>
+              <button class="btn ghost" id="clearPfBtn">Bersihkan</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Saham</th><th>Lot</th><th>Modal</th><th>Harga Kini</th><th>P/L</th></tr></thead>
+                <tbody id="pfRows"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="journal">
+        <div class="layout two align-start">
+          <article class="panel">
+            <span class="eyebrow">Trading Journal</span>
+            <h3>Catat Keputusan</h3>
+            <div class="form-grid">
+              <label class="field"><span>Kode</span><input id="jrSymbol" class="input" placeholder="BBCA" /></label>
+              <label class="field"><span>Aksi</span><select id="jrAction" class="input"><option>Ambil</option><option>Tunggu</option><option>Jual</option><option>Hindari</option></select></label>
+              <label class="field"><span>Target</span><input id="jrTarget" type="number" class="input" placeholder="9800" /></label>
+              <label class="field"><span>Cut loss</span><input id="jrCut" type="number" class="input" placeholder="9200" /></label>
+              <label class="field wide"><span>Alasan</span><textarea id="jrReason" class="input textarea" placeholder="Tulis alasan agar tidak FOMO..."></textarea></label>
+              <button id="saveJrBtn" class="btn primary full">Simpan Jurnal</button>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <div><span class="eyebrow">Riwayat</span><h3>Catatan</h3></div>
+              <button class="btn ghost" id="clearJrBtn">Bersihkan</button>
+            </div>
+            <div id="journalList" class="journal-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <strong>Disclaimer:</strong> Ans_AImate adalah alat bantu analisa dan edukasi. Data dapat terlambat/berubah sesuai sumber. Bukan rekomendasi investasi final dan bukan ajakan beli/jual.
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
