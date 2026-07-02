@@ -1,0 +1,12 @@
+{
+  "name": "ans-aimate-ihsg-live",
+  "version": "1.0.0",
+  "description": "Ans_AImate AI saham pribadi dengan dashboard IHSG dan koneksi data pasar via backend lokal.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["saham", "ihsg", "ai", "dashboard", "indonesia"],
+  "author": "Ans_AImate",
+  "license": "MIT"
+}
